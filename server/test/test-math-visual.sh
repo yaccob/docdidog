@@ -14,8 +14,7 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 # --- Start a local server ---
-DOCDIDOG_SERVE="$PROJECT_DIR/cli/bin/docdidog-serve"
-"$DOCDIDOG_SERVE" "$SERVE_PORT" &
+DOCDIDOG_PORT="$SERVE_PORT" node "$SERVER_DIR/docdidog-server.mjs" &
 SERVER_PID=$!
 cleanup() { kill "$SERVER_PID" 2>/dev/null || true; rm -rf "$MATH_DIR"; }
 trap cleanup EXIT

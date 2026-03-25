@@ -65,9 +65,10 @@ async function httpPost (url, body) {
 
 // --- Start local server ---
 async function startServer (port) {
-  const serverScript = resolve(projectRoot, 'cli/bin/docdidog-serve')
-  const child = spawn(serverScript, [String(port)], {
+  const serverScript = resolve(projectRoot, 'server/docdidog-server.mjs')
+  const child = spawn(process.execPath, [serverScript], {
     cwd: projectRoot,
+    env: { ...process.env, DOCDIDOG_PORT: String(port) },
     stdio: ['ignore', 'pipe', 'pipe'],
   })
 
