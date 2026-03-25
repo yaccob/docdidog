@@ -429,7 +429,7 @@ local function render_dir(code)
   for i, entry in ipairs(entries) do
     local tx = get_text_x(entry.level)
     local escaped = entry.display:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
-    local weight = entry.is_dir and ' font-weight="bold"' or ""
+    local weight = entry.is_dir and ' style="font-weight: bold"' or ""
     table.insert(svg_elems, '<text x="' .. tx .. '" y="' .. y_base(i)
       .. '"' .. weight .. '>' .. escaped .. '</text>')
     local text_end = tx + #entry.display * char_width
