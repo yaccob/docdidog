@@ -16,6 +16,22 @@ local imgdir = "img"
 local is_html = false
 local is_pdf = false
 
+-- Unique ID per pandoc process — prevents filename collisions when multiple
+-- pandoc processes run concurrently in the same working directory.
+local run_id
+do
+  local f = io.popen("sh -c 'echo $PPID'")
+  if f then
+    local pid = f:read("*l")
+    f:close()
+    if pid and pid:match("^%d+$") then run_id = pid end
+  end
+  if not run_id then
+    math.randomseed(os.time())
+    run_id = string.format("%d%05d", os.time() % 100000, math.random(99999))
+  end
+end
+
 -- Optional puppeteer config for mermaid (needed in containers)
 local mmdc_puppeteer = os.getenv("MMDC_PUPPETEER_CONFIG")
 local mmdc_extra = mmdc_puppeteer and (" -p " .. mmdc_puppeteer) or ""
@@ -132,7 +148,7 @@ local function prepare_plantuml(code)
 
   ensure_imgdir()
   filecounter = filecounter + 1
-  local basename = imgdir .. "/plantuml-" .. filecounter
+  local basename = imgdir .. "/plantuml-" .. run_id .. "-" .. filecounter
   local infile = basename .. ".puml"
   local f = io.open(infile, "w")
   f:write(code)
@@ -160,7 +176,7 @@ end
 local function prepare_graphviz(code, engine)
   ensure_imgdir()
   filecounter = filecounter + 1
-  local basename = imgdir .. "/graphviz-" .. filecounter
+  local basename = imgdir .. "/graphviz-" .. run_id .. "-" .. filecounter
   local infile = basename .. ".dot"
   local f = io.open(infile, "w")
   f:write(code)
@@ -191,7 +207,7 @@ end
 local function prepare_mermaid(code)
   ensure_imgdir()
   filecounter = filecounter + 1
-  local basename = imgdir .. "/mermaid-" .. filecounter
+  local basename = imgdir .. "/mermaid-" .. run_id .. "-" .. filecounter
   local fmt = is_html and "svg" or "pdf"
 
   return {
@@ -206,7 +222,7 @@ end
 local function prepare_tikz(code)
   ensure_imgdir()
   filecounter = filecounter + 1
-  local basename = imgdir .. "/tikz-" .. filecounter
+  local basename = imgdir .. "/tikz-" .. run_id .. "-" .. filecounter
   local texfile = basename .. ".tex"
   local pdffile = basename .. ".pdf"
 
@@ -473,7 +489,7 @@ local function render_dir(code)
     -- Write SVG and convert to PDF via rsvg-convert
     ensure_imgdir()
     filecounter = filecounter + 1
-    local basename = imgdir .. "/dir-" .. filecounter
+    local basename = imgdir .. "/dir-" .. run_id .. "-" .. filecounter
     local svgfile = basename .. ".svg"
     local pdffile = basename .. ".pdf"
     local f = io.open(svgfile, "w")
@@ -523,8 +539,8 @@ local function render_markmap_html(code)
   ensure_imgdir()
   markmap_counter = markmap_counter + 1
   local id = markmap_counter
-  local infile = imgdir .. "/markmap-" .. id .. ".md"
-  local outfile = imgdir .. "/markmap-" .. id .. ".html"
+  local infile = imgdir .. "/markmap-" .. run_id .. "-" .. id .. ".md"
+  local outfile = imgdir .. "/markmap-" .. run_id .. "-" .. id .. ".html"
 
   local f = io.open(infile, "w")
   f:write(code)
@@ -562,7 +578,7 @@ local function prepare_markmap_pdf(code)
 
   ensure_imgdir()
   filecounter = filecounter + 1
-  local basename = imgdir .. "/markmap-" .. filecounter
+  local basename = imgdir .. "/markmap-" .. run_id .. "-" .. filecounter
   local infile = basename .. ".md"
   local outfile = basename .. ".pdf"
 
@@ -593,7 +609,7 @@ local function prepare_node_renderer(code, diagram_type)
   ensure_imgdir()
   filecounter = filecounter + 1
 
-  local basename = imgdir .. "/" .. diagram_type .. "-" .. filecounter
+  local basename = imgdir .. "/" .. diagram_type .. "-" .. run_id .. "-" .. filecounter
   local infile = basename .. ".txt"
   local svgfile = basename .. ".svg"
 
@@ -778,8 +794,8 @@ local function execute_all()
 
   -- Mermaid batch via mmdc (one Chromium, as background job)
   if #mermaid_jobs > 0 and not mermaid_server then
-    local batchfile = imgdir .. "/mermaid-batch.md"
-    local outbase = imgdir .. "/mermaid-out"
+    local batchfile = imgdir .. "/mermaid-batch-" .. run_id .. ".md"
+    local outbase = imgdir .. "/mermaid-out-" .. run_id
     local fmt = mermaid_jobs[1].fmt
     local errfile = mermaid_jobs[1].errfile
     local rcfile = mermaid_jobs[1].rcfile
@@ -819,12 +835,12 @@ local function execute_all()
 
   -- Mermaid batch: rename outputs after wait
   if #mermaid_jobs > 0 and not mermaid_server then
-    local outbase = imgdir .. "/mermaid-out"
+    local outbase = imgdir .. "/mermaid-out-" .. run_id
     local fmt = mermaid_jobs[1].fmt
     for i, job in ipairs(mermaid_jobs) do
       os.rename(outbase .. "-" .. i .. "." .. fmt, job.outfile)
     end
-    os.remove(imgdir .. "/mermaid-batch.md")
+    os.remove(imgdir .. "/mermaid-batch-" .. run_id .. ".md")
     os.remove(outbase .. ".md")
   end
 
