@@ -55,5 +55,36 @@ digraph { XNODE -> YNODE; }
 }
 test_concurrent_graphviz_no_filename_collision
 
+# run_id must be a UUID v4 — a PID-based ID is not globally unique when multiple
+# server instances write to the same mounted img directory.
+test_run_id_is_uuid() {
+  local shared_dir
+  shared_dir=$(mktemp -d)
+  cp "$FILTER" "$shared_dir/"
+
+  local output
+  output=$(cd "$shared_dir" && printf '```graphviz\ndigraph { A -> B; }\n```\n' \
+    | pandoc --lua-filter=diagram-filter.lua --from=gfm -t html 2>/dev/null)
+  rm -rf "$shared_dir"
+
+  local src
+  src=$(echo "$output" | grep -o 'src="[^"]*"' | head -1)
+
+  # UUID v4: xxxxxxxx-xxxx-4xxx-[89ab]xxx-xxxxxxxxxxxx
+  local uuid_pattern='[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}'
+
+  if echo "$src" | grep -qE "$uuid_pattern"; then
+    PASS=$((PASS + 1))
+    printf "  ${GREEN}PASS${RESET} %s\n" "run_id in output filename is a UUID v4"
+  else
+    FAIL=$((FAIL + 1))
+    ERRORS="${ERRORS}\n  FAIL: run_id is not a UUID v4 (got: ${src})"
+    printf "  ${RED}FAIL${RESET} %s\n" "run_id in output filename is a UUID v4"
+    printf "       got: %s\n" "$src"
+  fi
+}
+test_run_id_is_uuid
+
+
 print_summary
 exit $FAIL
