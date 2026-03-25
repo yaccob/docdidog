@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(*)",
+      "Read",
+      "Write",
+      "Edit",
+      "Glob",
+      "Grep",
+      "Agent",
+      "WebFetch",
+      "WebSearch",
+      "Skill"
+    ],
+    "ask": [
+      "Bash(git commit:*)",
+      "Bash(git push:*)",
+      "Bash(docker push:*)",
+      "Bash(gh release:*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.command // empty' | { read -r cmd; case \"$cmd\" in git\\ commit*) if [ ! -f /tmp/claude-test-passed-docdidog.txt ]; then echo '{\"decision\":\"block\",\"reason\":\"Tests not run yet. Run /test first.\"}'; else echo '{}'; fi ;; *) echo '{}' ;; esac; }"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path // empty' | { read -r f; case \"$f\" in */server/*.lua|*/server/*.mjs|*/container/entrypoint.sh|*/bin/docdidog*) if [ ! -f /tmp/claude-test-failed-docdidog.txt ]; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"ask\",\"permissionDecisionReason\":\"TDD: Hast Du einen fehlschlagenden Test geschrieben? Marker setzen mit: echo failed > /tmp/claude-test-failed-docdidog.txt\"}}'; else echo '{}'; fi ;; *) echo '{}' ;; esac; }"
+          }
+        ]
+      }
+    ]
+  }
+}
