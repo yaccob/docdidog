@@ -4,7 +4,12 @@ description: Run the full test suite (server + container) via make test
 disable-model-invocation: false
 ---
 
-Run the full test suite:
+## When tests can be skipped
+
+If the change is purely documentary (e.g. README, comments) with no code or configuration dependencies,
+ask the user whether to skip the test run. Only skip if the user explicitly confirms.
+
+## Run the full test suite
 
 ```bash
 make test
