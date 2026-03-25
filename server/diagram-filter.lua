@@ -16,17 +16,24 @@ local imgdir = "img"
 local is_html = false
 local is_pdf = false
 
--- Unique ID per pandoc process — prevents filename collisions when multiple
--- pandoc processes run concurrently in the same working directory.
+-- Globally unique ID per pandoc process — UUID v4 from /dev/urandom prevents
+-- filename collisions even across multiple server instances sharing a mounted
+-- img directory (PID-based IDs are only unique within a single host).
 local run_id
 do
-  local f = io.popen("sh -c 'echo $PPID'")
+  local f = io.open("/dev/urandom", "rb")
   if f then
-    local pid = f:read("*l")
+    local b = { f:read(16):byte(1, 16) }
     f:close()
-    if pid and pid:match("^%d+$") then run_id = pid end
-  end
-  if not run_id then
+    b[7] = (b[7] & 0x0f) | 0x40  -- version 4
+    b[9] = (b[9] & 0x3f) | 0x80  -- variant 10xx
+    run_id = string.format(
+      "%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
+      b[1], b[2], b[3], b[4], b[5], b[6], b[7], b[8],
+      b[9], b[10], b[11], b[12], b[13], b[14], b[15], b[16]
+    )
+  else
+    -- Fallback (should not occur on any modern Linux/macOS system)
     math.randomseed(os.time())
     run_id = string.format("%d%05d", os.time() % 100000, math.random(99999))
   end
