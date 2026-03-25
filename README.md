@@ -57,7 +57,7 @@ input.md → pandoc + diagram-filter.lua → HTML or PDF
 
 ## Why "docdidog"?
 
-The name tells you exactly what it does: **doc** (documents) + **di** (diagrams) + **dog** (your loyal fetch-and-render companion).
+The name tells you exactly what it is all about: **doc** (documents) + **di** (diagrams) + **dog** (your loyal fetch-and-render companion).
 It's the dog that brings diagrams into your documents.
 
 ## License
