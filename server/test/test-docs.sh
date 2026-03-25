@@ -15,6 +15,10 @@ PACKAGE_JSON="$PROJECT_DIR/extension/package.json"
 # =====================================================================
 section "docs: CLI options in README"
 
+if [[ ! -x "$DOCDIDOG" || ! -f "$CLI_README" ]]; then
+  printf "  SKIP CLI binary or CLI README not found (CLI lives in a separate repo)\n"
+  HELP_OUTPUT=""
+else
 HELP_OUTPUT=$("$DOCDIDOG" --help 2>&1)
 
 # Extract long options from --help (e.g. --watch, --server, --output)
@@ -85,6 +89,7 @@ else
   PASS=$((PASS + 1))
   printf "  ${GREEN}PASS${RESET} README does not describe -t as repeatable\n"
 fi
+fi  # end CLI guard (sections 1 & 2)
 
 # =====================================================================
 # 3. API endpoints in README must match openapi.yaml
@@ -162,9 +167,10 @@ fi
 # =====================================================================
 section "docs: version consistency"
 
-cli_version=$("$DOCDIDOG" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
-
-if [[ -f "$OPENAPI" ]]; then
+if [[ ! -x "$DOCDIDOG" ]]; then
+  printf "  SKIP CLI binary not found (CLI lives in a separate repo)\n"
+elif [[ -f "$OPENAPI" ]]; then
+  cli_version=$("$DOCDIDOG" --version 2>&1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
   api_version=$(grep -E '^\s+version:' "$OPENAPI" | head -1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+')
   if [[ "$cli_version" = "$api_version" ]]; then
     PASS=$((PASS + 1))

@@ -6,6 +6,7 @@ test:
 	bash test/test-dir.sh || rc=1; \
 	bash test/test-diagrams.sh || rc=1; \
 	bash test/test-robustness.sh || rc=1; \
+	bash test/test-concurrency.sh || rc=1; \
 	bash test/test-docs.sh || rc=1; \
 	bash test/test-math-visual.sh || rc=1; \
 	node test/test-diagram-layout.mjs || rc=1; \

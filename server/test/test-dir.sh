@@ -47,6 +47,55 @@ a
 }
 test_deep_nesting
 
+section "dir-block: bold rendering via CSS inline style (regression)"
+
+# Regression: font-weight="bold" (SVG presentational attribute) is overridden
+# by any CSS rule that targets SVG <text> elements (specificity 0,0,1 > 0).
+# Directories must use style="font-weight: bold" (inline CSS, specificity 1,0,0)
+# to survive the CSS cascade in a full Pandoc HTML document.
+
+test_implicit_dir_bold_inline_style() {
+  local input='```dir
+project
+  src
+    main.lua
+  README.md
+```'
+  local out
+  out=$(run_filter "$input")
+  assert_contains "$out" 'style="font-weight: bold"' "Implicit dir uses inline CSS font-weight"
+  assert_not_contains "$out" ' font-weight="bold"' "No bare SVG presentational font-weight attribute"
+}
+test_implicit_dir_bold_inline_style
+
+test_explicit_empty_dir_bold_inline_style() {
+  local input='```dir
+project
+  empty/
+  file.txt
+```'
+  local out
+  out=$(run_filter "$input")
+  assert_contains "$out" 'style="font-weight: bold"' "Explicit empty dir (trailing /) uses inline CSS font-weight"
+  assert_not_contains "$out" ' font-weight="bold"' "No bare SVG presentational font-weight attribute"
+}
+test_explicit_empty_dir_bold_inline_style
+
+test_combined_dir_bold_inline_style() {
+  local input='```dir
+root
+  implicit-dir
+    child.lua
+  explicit-empty/
+  file.txt
+```'
+  local out
+  out=$(run_filter "$input")
+  assert_count "$out" 'style="font-weight: bold"' 3 "root + implicit-dir + explicit-empty/ all use inline CSS bold"
+  assert_not_contains "$out" ' font-weight="bold"' "No bare SVG presentational font-weight attribute"
+}
+test_combined_dir_bold_inline_style
+
 section "dir-block: directory detection and bold rendering"
 
 test_trailing_slash_bold() {
@@ -57,7 +106,7 @@ project
 ```'
   local out
   out=$(run_filter "$input")
-  assert_contains "$out" 'font-weight="bold"' "Trailing slash dir is bold"
+  assert_contains "$out" 'style="font-weight: bold"' "Trailing slash dir is bold"
   assert_not_contains "$out" ">src/<" "Trailing slash not displayed"
   assert_contains "$out" ">src<" "Dir name without slash"
 }
@@ -72,7 +121,7 @@ project
 ```'
   local out
   out=$(run_filter "$input")
-  assert_count "$out" 'font-weight="bold"' 2 "Parent dirs auto-detected as bold (project, src)"
+  assert_count "$out" 'style="font-weight: bold"' 2 "Parent dirs auto-detected as bold (project, src)"
 }
 test_children_make_parent_bold
 
@@ -84,7 +133,7 @@ project
 ```'
   local out
   out=$(run_filter "$input")
-  assert_contains "$out" 'font-weight="bold"' "Empty dir with slash is bold"
+  assert_contains "$out" 'style="font-weight: bold"' "Empty dir with slash is bold"
   assert_contains "$out" ">empty<" "Empty dir name without slash"
 }
 test_empty_dir_slash
