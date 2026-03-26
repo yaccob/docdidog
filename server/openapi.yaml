@@ -4,10 +4,10 @@ info:
   description: |
     HTTP API for rendering Markdown with embedded diagrams to HTML or PDF.
 
-    **`POST /render`** accepts raw Markdown as the request body and returns
-    the rendered document directly. All diagram images are inlined (self-contained
-    HTML). Output format, math rendering, and other options are controlled via
-    query parameters.
+    **`POST /render`** accepts [GitHub Flavored Markdown](https://github.github.com/gfm/) (GFM)
+    as the request body and returns the rendered document directly. All diagram images are
+    inlined (self-contained HTML). Output format, math rendering, and other options are
+    controlled via query parameters.
   version: 1.7.0
   license:
     name: MIT
@@ -34,7 +34,7 @@ paths:
     post:
       summary: Render Markdown to HTML or PDF
       description: |
-        Accepts raw Markdown as the request body and returns the rendered
+        Accepts GitHub Flavored Markdown (GFM) as the request body and returns the rendered
         document directly as the response body. HTML output is self-contained
         with all images inlined as SVG. PDF output is returned as binary.
       operationId: render

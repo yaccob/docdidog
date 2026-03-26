@@ -24,6 +24,8 @@ for the VS Code extension see [docdidog-vscode](https://github.com/yaccob/docdid
 
 LaTeX math (`$...$` inline, `$$...$$` block) is supported natively via Pandoc.
 
+> **Input format:** docdidog expects [GitHub Flavored Markdown](https://github.github.com/gfm/) (GFM) as input.
+
 ## Quick Start
 
 ```bash
